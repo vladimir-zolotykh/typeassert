@@ -3,6 +3,7 @@
 # PYTHON_ARGCOMPLETE_OK
 from inspect import signature
 from functools import wraps
+import unittest
 
 
 def typeassert(*ty_args, **ty_kwargs):
@@ -23,6 +24,7 @@ def typeassert(*ty_args, **ty_kwargs):
                                 name, bound_types[name]
                             )
                         )
+            return func(*args, **kwargs)
 
         return wrapper
 
@@ -39,8 +41,23 @@ def spam(x, y, z=42):
     print(x, y, z)
 
 
+class TestTypeassert(unittest.TestCase):
+    def test_10_add(self):
+        self.assertEqual(add(2, 3), 5)
+
+    def test_12_add(self):
+        # TypeError: Argument y must be of type <class 'int'>
+        add(2, "hello")
+        # with self.assertRaises(TypeError):
+        #     add(2, "hello")
+
+    def test_20_spam(self):
+        spam(1, 2, 3)
+
+    def test_30_spam(self):
+        # TypeError: Argument z must be of type <class 'int'>
+        spam(1, "hello", "world")
+
+
 if __name__ == "__main__":
-    add(2, 3)
-    add(2, "hello")
-    spam(1, 2, 3)
-    spam(1, "hello", 3)
+    unittest.main()
