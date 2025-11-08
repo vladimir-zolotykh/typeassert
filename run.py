@@ -4,6 +4,8 @@
 from inspect import signature
 from functools import wraps
 import unittest
+from io import StringIO
+from contextlib import redirect_stdout
 
 
 def typeassert(*ty_args, **ty_kwargs):
@@ -46,17 +48,19 @@ class TestTypeassert(unittest.TestCase):
         self.assertEqual(add(2, 3), 5)
 
     def test_12_add(self):
-        # TypeError: Argument y must be of type <class 'int'>
-        add(2, "hello")
-        # with self.assertRaises(TypeError):
-        #     add(2, "hello")
+        with self.assertRaises(TypeError) as cm:
+            add(2, "hello")
+        self.assertEqual(str(cm.exception), "Argument y must be of type <class 'int'>")
 
     def test_20_spam(self):
-        spam(1, 2, 3)
+        with redirect_stdout(StringIO()) as f:
+            spam(1, 2, 3)
+        self.assertEqual(f.getvalue(), "1 2 3\n")
 
     def test_30_spam(self):
-        # TypeError: Argument z must be of type <class 'int'>
-        spam(1, "hello", "world")
+        with self.assertRaises(TypeError) as cm:
+            spam(1, "hello", "world")
+        self.assertEqual(str(cm.exception), "Argument z must be of type <class 'int'>")
 
 
 if __name__ == "__main__":
